@@ -1,0 +1,141 @@
+schema_version: 1
+
+context:
+  version: "24.4"
+
+package:
+  name: miktex
+  version: ${{ version }}
+
+source:
+  - if: win
+    then:
+      # Newer "basic" installers do not seem to lend themselves for effortless
+      # unattended installs. Hence, we resort to using the CLI installer.
+      # Caveats:
+      # - Installer version is not bound to the MiKTeX distribution version.
+      # - Actual package content is downloaded on the fly, independent of installer.
+      # The tests below check for consistent package <-> content versioning.
+      url: https://mirror.ctan.org/systems/win32/miktex/setup/windows-x64/miktexsetup-5.5.0%2B1763023-x64.zip
+      sha256: 0571e90f6d94353089b4f189fd82a532f9fe559a388c7e7f1102b14b3c1ae27d
+    else:
+      # Built from source.
+      url: https://github.com/MiKTeX/miktex/archive/refs/tags/${{ version }}.tar.gz
+      sha256: 8193c8550194cde704059b1302fe8d9556e7dbbc277b7c52b3f451d6e98f290e
+      patches:
+        - 0001-optional-macos-bundle.patch
+        # conda build prefixes are longer than MiKTeX's default 260 char path buffer
+        - 0002-long-paths.patch
+
+build:
+  number: 2
+  skip: osx and x86_64
+  script:
+    interpreter: nu
+    file: build.nu
+  # Only relocate what is built here: MiKTeX verifies the checksums of the
+  # binaries it downloads into texmfs/ itself (e.g. biber).
+  dynamic_linking:
+    binary_relocation:
+      - bin/**
+      - lib/**
+      - libexec/**
+  # This is a "portable" installation that modifies itself in-place.
+  # => At least mark typical config/cache files to be always copied.
+  always_copy_files:
+    - if: win
+      then:
+        - Library/miktex/texmfs/config/miktex/*
+        - Library/miktex/texmfs/data/miktex/*
+        - Library/miktex/texmfs/install/miktex/config/*
+        - Library/miktex/texmfs/install/miktex/data/*
+        - Library/miktex/texmfs/install/miktex/lock/*
+      else:
+        - texmfs/config/miktex/*
+        - texmfs/data/miktex/*
+        - texmfs/install/miktex/config/*
+        - texmfs/install/miktex/data/*
+        - texmfs/install/miktex/lock/*
+
+requirements:
+  build:
+    - nushell
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - if: win
+      then:
+        - m2-bash
+        - symlink-exe-build
+      else:
+        - ${{ compiler('cxx') }}
+        - cmake
+        - ninja
+        - pkg-config
+        - bison
+        - flex
+        - gettext-tools
+        - libxslt
+        - curl
+        - sed
+        - diffutils
+        - coreutils
+  host:
+    - if: unix
+      then:
+        - apr
+        - bzip2
+        - cairo
+        - expat
+        - fmt
+        - fontconfig
+        - freetype
+        - fribidi
+        - gmp
+        - graphite2
+        - harfbuzz
+        - hunspell
+        - icu
+        - libboost-devel
+        - libcurl
+        - libgd
+        - libjpeg-turbo
+        - liblzma-devel
+        - libpng
+        - log4cxx
+        - mpfr
+        - openssl
+        - pixman
+        - popt
+        - uriparser
+        - zlib
+        - zziplib
+
+tests:
+  - script:
+      - miktex --version
+      - miktex packages verify
+      - mpm --help
+      - mpm --verify
+      - if: win
+        then:
+          - miktex --version | findstr "/C:(MiKTeX ${{ version }} Portable)"
+          - pdflatex.exe --help
+          - initexmf.exe --report
+          # this is from the problem in matplotlib: it needs to find that font file
+          - kpsewhich cmss10.tfm | findstr cmss10
+        else:
+          - miktex --version | grep "MiKTeX ${{ version }}"
+          - 'initexmf --report | grep "Configuration: Portable"' 
+          # must be MiKTeX's own, not a TeX found elsewhere on PATH
+          - test "$(which pdflatex)" = "$PREFIX/bin/pdflatex"
+          - kpsewhich cmss10.tfm | grep "$PREFIX/texmfs/install"
+
+about:
+  homepage: http://miktex.org/
+  license: LicenseRef-MiKTeX
+  summary: Implementation of TeX/LaTeX (repackaged binaries on Windows, built from source elsewhere)
+
+extra:
+  recipe-maintainers:
+    - jankatins
+    - mbargull
