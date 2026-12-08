@@ -1,0 +1,34 @@
+diff --color -ru a/Libraries/MiKTeX/Core/File/unx/unxFile.cpp b/Libraries/MiKTeX/Core/File/unx/unxFile.cpp
+--- a/Libraries/MiKTeX/Core/File/unx/unxFile.cpp	2026-12-07 20:35:27.319662054 +0000
++++ b/Libraries/MiKTeX/Core/File/unx/unxFile.cpp	2026-12-07 20:35:27.326662203 +0000
+@@ -429,14 +429,14 @@
+ PathName File::ReadSymbolicLink(const PathName& path)
+ {
+   PathName result;
+-  ssize_t len = readlink(path.GetData(), result.GetData(), result.GetCapacity());
+-  if (len < 0)
++  ssize_t len;
++  while ((len = readlink(path.GetData(), result.GetData(), result.GetCapacity())) == static_cast<ssize_t>(result.GetCapacity()))
+   {
+-    MIKTEX_FATAL_CRT_ERROR_2("readlink", "path", path.ToString());
++    result.Reserve(result.GetCapacity() * 2);
+   }
+-  if (len == result.GetCapacity())
++  if (len < 0)
+   {
+-    BUF_TOO_SMALL();
++    MIKTEX_FATAL_CRT_ERROR_2("readlink", "path", path.ToString());
+   }
+   result[len] = 0;
+   return result;
+diff --color -ru a/Libraries/MiKTeX/Util/PathName/PathName.cpp b/Libraries/MiKTeX/Util/PathName/PathName.cpp
+--- a/Libraries/MiKTeX/Util/PathName/PathName.cpp	2026-12-07 20:35:27.323662139 +0000
++++ b/Libraries/MiKTeX/Util/PathName/PathName.cpp	2026-12-07 20:35:27.329662266 +0000
+@@ -361,6 +361,7 @@
+         if (!extension.empty())
+         {
+             size_t n = GetLength();
++            Reserve(n + extension.length() + 2);
+             if (extension[0] != '.')
+             {
+                 if (n + 1 >= GetCapacity())

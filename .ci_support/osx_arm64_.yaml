@@ -1,0 +1,65 @@
+MACOSX_SDK_VERSION:
+- '11.0'
+bzip2:
+- '1'
+c_compiler:
+- clang
+c_compiler_version:
+- '22'
+c_stdlib:
+- macosx_deployment_target
+c_stdlib_version:
+- '11.0'
+cairo:
+- '1'
+channel_sources:
+- conda-forge
+channel_targets:
+- conda-forge main
+curl:
+- '8'
+cxx_compiler:
+- clangxx
+cxx_compiler_version:
+- '22'
+expat:
+- '2'
+fmt:
+- '12.1'
+fontconfig:
+- '2'
+freetype:
+- '2'
+gmp:
+- '6'
+icu:
+- '78'
+libboost_devel:
+- '1.88'
+libcurl:
+- '8'
+libjpeg_turbo:
+- '3'
+liblzma_devel:
+- '5'
+libpng:
+- '1.6'
+log4cxx:
+- 1.8.0
+macos_machine:
+- arm64-apple-darwin20.0.0
+mpfr:
+- '4'
+openssl:
+- '3.5'
+pixman:
+- '0'
+target_platform:
+- osx-arm64
+uriparser:
+- '1'
+zip_keys:
+- - c_compiler_version
+  - cxx_compiler_version
+zlib:
+- '1'

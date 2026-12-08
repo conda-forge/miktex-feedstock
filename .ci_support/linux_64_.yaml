@@ -1,0 +1,65 @@
+DOCKER_PLATFORM:
+- linux/amd64
+bzip2:
+- '1'
+c_compiler:
+- gcc
+c_compiler_version:
+- '15'
+c_stdlib:
+- sysroot
+c_stdlib_version:
+- '2.17'
+cairo:
+- '1'
+channel_sources:
+- conda-forge
+channel_targets:
+- conda-forge main
+curl:
+- '8'
+cxx_compiler:
+- gxx
+cxx_compiler_version:
+- '15'
+docker_image:
+- quay.io/condaforge/linux-anvil-x86_64:alma10
+expat:
+- '2'
+fmt:
+- '12.1'
+fontconfig:
+- '2'
+freetype:
+- '2'
+gmp:
+- '6'
+icu:
+- '78'
+libboost_devel:
+- '1.88'
+libcurl:
+- '8'
+libjpeg_turbo:
+- '3'
+liblzma_devel:
+- '5'
+libpng:
+- '1.6'
+log4cxx:
+- 1.8.0
+mpfr:
+- '4'
+openssl:
+- '3.5'
+pixman:
+- '0'
+target_platform:
+- linux-64
+uriparser:
+- '1'
+zip_keys:
+- - c_compiler_version
+  - cxx_compiler_version
+zlib:
+- '1'
