@@ -59,7 +59,16 @@ if $nu.os-info.name == "windows" {
     -DUSE_SYSTEM_MSPACK=OFF
     # conda-forge's mpfi lacks mpfi_inits2/mpfi_clears
     -DUSE_SYSTEM_MPFI=OFF)
-  ^cmake --build build --parallel $env.CPU_COUNT
+  try {
+    ^cmake --build build --parallel $env.CPU_COUNT
+  } catch {
+    # the build runs its own tools; they only say why they failed in their logs
+    for f in (glob build/sandbox/miktex/log/*.log) {
+      print $"==> ($f)"
+      print (open --raw $f | lines | last 40 | str join "\n")
+    }
+    error make {msg: "cmake build failed"}
+  }
   ^cmake --install build
 
   # Finish the setup inside $PREFIX the way the Windows package does:
