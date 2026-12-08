@@ -70,7 +70,7 @@ requirements:
         - ${{ compiler('cxx') }}
         - cmake
         - ninja
-        - pkg-config
+        - pkgconf
         - bison
         - flex
         - gettext-tools
@@ -133,6 +133,7 @@ tests:
 about:
   homepage: http://miktex.org/
   license: LicenseRef-MiKTeX
+  license_file: COPYING.md
   summary: Implementation of TeX/LaTeX (repackaged binaries on Windows, built from source elsewhere)
 
 extra:

@@ -1,3 +1,6 @@
+# ctan.org redirects to a random mirror and some of them time out.
+let repo = "https://mirrors.mit.edu/CTAN/systems/win32/miktex/tm/packages/"
+
 if $nu.os-info.name == "windows" {
   # Repackage the upstream portable installation.
   let install_prefix = $"($env.LIBRARY_PREFIX)\\miktex"
@@ -29,9 +32,12 @@ if $nu.os-info.name == "windows" {
   # Build from source. Self-contained layout: binaries in $PREFIX/bin, TEXMF
   # roots in $PREFIX/texmfs (found relative to the executable => relocatable).
 
-  # ctan.org redirects to a random mirror and some of them time out; the
-  # bootstrap package files are fetched from here during the build.
-  $env.MIKTEX_REPOSITORY = "https://mirrors.mit.edu/CTAN/systems/win32/miktex/tm/packages/"
+  # the bootstrap package files are fetched from here during the build
+  $env.MIKTEX_REPOSITORY = $repo
+  if $nu.os-info.name == "macos" {
+    # the core library uses FSEvents but only links the frameworks in the app bundle build
+    $env.LDFLAGS = $"($env.LDFLAGS? | default '') -framework CoreFoundation -framework CoreServices"
+  }
   # The kpathsea emulation defines index()/rindex() macros that break newer
   # ICU headers; libc has both functions.
   let defs = "-DHAVE_INDEX -DHAVE_RINDEX"
@@ -85,15 +91,15 @@ Version=($env.PKG_VERSION)
 # Make miktex install packages automatically *without* asking...
 ^initexmf --set-config-value "[MPM]AutoInstall=1"
 # Update package database...
-^miktex packages update-package-database
+^miktex packages update-package-database --repository $repo
 
 # latex packages which are needed by nbconvert and probably other pdf producers
 # this is just a convenience install: miktex will install any missing package on the fly
-(^miktex packages install
+(^miktex packages install --repository $repo
   adjustbox booktabs collectbox fancyvrb ifoddpage mptopdf ucs url caption xcolor upquote ulem mathpazo)
 # additional packages from Library/miktex/texmfs/install/tpm/packages in r-base=4.3.3 build
 # (l3backend is no longer a package of its own, l3kernel ships it)
-(^miktex packages install
+(^miktex packages install --repository $repo
   amsfonts amsmath atbegshi atveryend babel bigintcalc bitset cm dvips ec
   epstopdf-pkg etex etoolbox gettitlestring graphics-cfg graphics-def
   graphics helvetic hycolor hyperref iftex inconsolata infwarerr intcalc
@@ -104,5 +110,9 @@ Version=($env.PKG_VERSION)
   tex-ini-files texinfo times unicode-data uniquecounter xkeyval)
 
 # Update packages and filename database...
-^miktex packages update
+^miktex packages update --repository $repo
 ^miktex fndb refresh
+
+# Build logs do not belong in the package (and contain the build prefix).
+let texmfs = if $nu.os-info.name == "windows" { $"($env.LIBRARY_PREFIX)/miktex/texmfs" } else { $"($env.PREFIX)/texmfs" }
+rm -rf ($texmfs | path join data miktex log)
